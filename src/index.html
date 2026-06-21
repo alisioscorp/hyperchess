@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Möbius Chess</title>
+<style>
+  :root{
+    --bg:#14121f; --panel:#1c1930; --ink:#e8e6ef; --muted:#9b94b4;
+    --sq-light:#c7c1d6; --sq-dark:#5b5470;
+    --seam:#e0a458; --target:#5fd0c0; --sel:#e0a458; --danger:#e06a6a;
+    --line:#322c47;
+    --sans:"Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans)}
+  body{min-height:100vh;display:flex;flex-direction:column;align-items:center;
+       padding:max(16px,env(safe-area-inset-top)) 16px 40px;gap:16px}
+  header{width:100%;max-width:560px;display:flex;flex-direction:column;gap:10px;margin-top:8px}
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:2px}
+  .brand img{height:30px;width:auto;display:block}
+  .title{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.5px}
+  .badge{font-family:var(--mono);font-size:11px;color:var(--seam);
+         border:1px solid var(--seam);border-radius:999px;padding:2px 9px;letter-spacing:.5px}
+  .sub{margin:0;color:var(--muted);font-size:13px;line-height:1.5;font-family:var(--mono)}
+  .seg{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px}
+  .seg button{flex:1;background:transparent;color:var(--muted);border:0;border-radius:8px;
+        padding:9px 6px;font-family:var(--mono);font-size:12px;cursor:pointer;letter-spacing:.3px}
+  .seg button[aria-pressed="true"]{background:#2a2543;color:var(--ink)}
+  .seg button:focus-visible{outline:2px solid var(--target);outline-offset:2px}
+  .viewseg{max-width:200px}
+
+  .stage{display:grid;grid-template-columns:18px 1fr 18px;align-items:stretch;width:100%;max-width:560px;gap:6px}
+  .edge{position:relative;border-radius:6px;background:var(--line)}
+  .edge.seam{background:repeating-linear-gradient(180deg,var(--seam) 0 7px,transparent 7px 14px);opacity:.55}
+  .edge .cap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(180deg);
+             writing-mode:vertical-rl;font-family:var(--mono);font-size:9px;color:var(--seam);white-space:nowrap;letter-spacing:1px}
+  .board-wrap{position:relative;aspect-ratio:1/1}
+  .board{position:absolute;inset:0;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);
+         border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+  .sq{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:min(8vw,42px);line-height:1;user-select:none}
+  .sq.light{background:var(--sq-light)} .sq.dark{background:var(--sq-dark)}
+  .pw{color:#fbfbfe;text-shadow:0 1px 0 #555,0 0 2px #000} .pb{color:#1a1726;text-shadow:0 1px 0 #aaa}
+  .coord{position:absolute;font-family:var(--mono);font-size:9px;color:#0003;pointer-events:none}
+  .sq.dark .coord{color:#fff4} .file-c{right:2px;bottom:1px} .rank-c{left:2px;top:1px}
+  .sq.sel{box-shadow:inset 0 0 0 3px var(--sel)} .sq.last{box-shadow:inset 0 0 0 3px var(--muted)}
+  .sq.chk{box-shadow:inset 0 0 0 3px var(--danger)}
+  .dot{position:absolute;width:30%;height:30%;border-radius:50%;background:var(--target);opacity:.85}
+  .dot.seam{background:var(--seam)}
+  .ring{position:absolute;inset:8%;border-radius:8px;border:3px solid var(--target);opacity:.9}
+  .ring.seam{border-color:var(--seam)}
+
+  .view3d-wrap{position:relative;width:100%;max-width:560px;aspect-ratio:1/1;border:1px solid var(--line);
+               border-radius:10px;overflow:hidden;background:#14121f}
+  .view3d-wrap canvas{display:block;width:100%;height:100%;touch-action:none}
+  .hint3d{position:absolute;left:10px;bottom:8px;font-family:var(--mono);font-size:10px;color:var(--muted);pointer-events:none}
+  .hidden{display:none!important}
+
+  .status{width:100%;max-width:560px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+          font-family:var(--mono);font-size:13px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .turn{display:flex;align-items:center;gap:8px}
+  .pip{width:12px;height:12px;border-radius:50%;border:1px solid #0006} .pip.w{background:#fbfbfe} .pip.b{background:#1a1726;border-color:#888}
+  .msg{color:var(--muted)} .msg.alert{color:var(--seam)} .msg.over{color:var(--danger);font-weight:700}
+  .controls{display:flex;gap:8px;width:100%;max-width:560px;flex-wrap:wrap}
+  .controls button{flex:1;min-width:120px;background:var(--panel);color:var(--ink);border:1px solid var(--line);
+        border-radius:10px;padding:11px;font-family:var(--mono);font-size:12px;cursor:pointer}
+  .controls button:hover{border-color:var(--muted)} .controls button:disabled{opacity:.4;cursor:not-allowed}
+  .controls button:focus-visible{outline:2px solid var(--target);outline-offset:2px}
+  .legend{width:100%;max-width:560px;font-family:var(--mono);font-size:11px;color:var(--muted);line-height:1.6}
+  .legend b{color:var(--seam);font-weight:600}
+  .err{width:100%;max-width:560px;font-family:var(--mono);font-size:12px;color:var(--danger)}
+  footer{width:100%;max-width:560px;margin-top:8px;padding-top:14px;border-top:1px solid var(--line);
+         text-align:center;font-family:var(--mono);font-size:11px;color:var(--muted)}
+  footer a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--seam)} footer a:hover{color:var(--seam)}
+  @keyframes pulse{0%{opacity:.2}50%{opacity:.7}100%{opacity:.2}}
+  .seam-pulse{animation:pulse .9s ease-in-out 2}
+  @media (prefers-reduced-motion:reduce){.seam-pulse{animation:none}}
+
+  .overlay{position:fixed;inset:0;background:#0b0a12cc;display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+  .overlay.open{display:flex}
+  .sheet{background:var(--panel);border:1px solid var(--line);border-radius:16px;max-width:520px;width:100%;max-height:85vh;overflow:auto;padding:22px}
+  .sheet h2{margin:0 0 4px;font-size:20px} .sheet h3{margin:18px 0 6px;font-size:13px;font-family:var(--mono);color:var(--seam);letter-spacing:.5px}
+  .sheet p,.sheet li{font-size:13px;line-height:1.6;color:var(--ink)} .sheet .dim{color:var(--muted)}
+  .sheet ul{margin:6px 0 0;padding-left:18px} .sheet code{font-family:var(--mono);font-size:12px;color:var(--target)}
+  .sheet .swatch{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:middle;margin-right:5px}
+  .sheet .close{float:right;background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:8px;width:32px;height:32px;font-size:16px;cursor:pointer;line-height:1}
+  .sheet .close:hover{color:var(--ink);border-color:var(--muted)}
+  /* ---- Responsive layout ----------------------------------------------------
+     Phones & portrait tablets: a single centred column.
+     Wide landscape screens (laptops, iPad landscape): board on the left,
+     controls in a sidebar on the right, so the screen width is actually used. */
+  :root{ --col: min(94vw, 92vh, 760px); }
+  .app{ display:flex; flex-direction:column; align-items:center; gap:14px;
+        width:100%; box-sizing:border-box; padding:0 8px; }
+  .app > header{ width:var(--col); max-width:none; }
+  .boardzone{ width:var(--col); display:flex; flex-direction:column; gap:10px; }
+  .side{ width:var(--col); display:flex; flex-direction:column; gap:14px; }
+  #stage2d, #stage3d{ width:100%; max-width:none; }
+  .status,.controls,.legend,.err{ width:100%; max-width:none; }
+  footer{ width:min(94vw,760px); max-width:none; margin-inline:auto; }
+  .board-wrap{ container-type:inline-size; }      /* pieces scale to the board, not the window */
+  .sq{ font-size:min(7vw,46px); }                 /* fallback for older engines */
+  @supports (font-size:1cqw){ .sq{ font-size:clamp(15px,7cqw,56px); } }
+  .sheet{ max-width:min(94vw,560px); }
+  .sheet a, footer a{ color:#fff; text-decoration:underline; }   /* readable links on dark */
+  pre.lic{ white-space:pre-wrap; font-family:var(--mono); font-size:11px; line-height:1.5; color:var(--ink); margin:0; }
+  @media (max-width:520px){ .controls button{ min-width:90px; } header{ gap:8px; } }
+
+  @media (min-width:980px) and (orientation:landscape){
+    :root{ --board: min(80vh, 58vw, 900px); }
+    .app{ display:grid; align-items:start; min-height:var(--board);
+          grid-template-columns: var(--board) minmax(300px, 440px);
+          grid-template-rows:auto 1fr; column-gap:32px; row-gap:14px;
+          grid-template-areas:"board header" "board side"; padding:8px; }
+    .app > header{ grid-area:header; width:auto; }
+    .boardzone{ grid-area:board; width:var(--board); }
+    .side{ grid-area:side; width:auto; }
+    #stage2d, #stage3d{ width:var(--board); }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand">
+    <img id="brandLogo" alt="Alisios Corporation" src="./alisios-logo.png"
+         onerror="this.style.display='none'">
+  </div>
+  <div class="title"><h1>Hyper-Chess</h1><span class="badge" id="topoBadge">MÖBIUS</span></div>
+  <p class="sub" id="rule"></p>
+  <div class="seg" role="group" aria-label="Board topology">
+    <button data-topo="normal" aria-pressed="false">Flat board</button>
+    <button data-topo="cylinder" aria-pressed="false">Cylinder</button>
+    <button data-topo="mobius" aria-pressed="true">Möbius</button>
+  </div>
+  <div class="seg viewseg" role="group" aria-label="View">
+    <button data-view="2d" aria-pressed="false">2D</button>
+    <button data-view="3d" aria-pressed="true">3D</button>
+  </div>
+  <div class="seg" role="group" aria-label="Opponent" style="margin-top:6px">
+    <button data-mode="human" aria-pressed="true">2-Player</button>
+    <button data-mode="computer" aria-pressed="false">Sibila®</button>
+  </div>
+  <div class="seg" role="group" aria-label="Difficulty" id="diffSeg" hidden style="margin-top:6px">
+    <button data-level="easy" aria-pressed="false">Easy</button>
+    <button data-level="medium" aria-pressed="true">Medium</button>
+    <button data-level="hard" aria-pressed="false">Hard</button>
+  </div>
+</header>
+
+<div class="boardzone">
+<div class="stage hidden" id="stage2d">
+  <div class="edge" id="edgeL"><span class="cap" id="capL"></span></div>
+  <div class="board-wrap"><div class="board" id="board"></div></div>
+  <div class="edge" id="edgeR"><span class="cap" id="capR"></span></div>
+</div>
+
+<div class="view3d-wrap" id="stage3d">
+  <canvas id="gl"></canvas>
+  <div class="hint3d">drag to rotate · scroll to zoom · tap a piece to move</div>
+</div>
+
+<p class="err hidden" id="err"></p>
+</div>
+
+<div class="side">
+<div class="status">
+  <div class="turn"><span class="pip w" id="pip"></span><span id="turnTxt">White to move</span></div>
+  <div class="msg" id="msg">—</div>
+</div>
+
+<div class="controls">
+  <button id="reset">New game</button>
+  <button id="flip">Flip view (2D)</button>
+  <button id="help">How to play</button>
+</div>
+
+<p class="legend" id="legend"></p>
+</div>
+</div>
+
+<footer>
+  Hyper-Chess v0.9.1 · © 2026 <a href="https://alisioscorporation.com" target="_blank" rel="noopener">Alisios Corporation</a> · <a href="#" id="licenseLink">Licence (AONCL v1.0)</a>
+</footer>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="sheet">
+    <button class="close" id="helpClose" aria-label="Close">×</button>
+    <h2 id="helpTitle">How to play</h2>
+    <p class="dim">Two players, one device. Click a piece to see its legal moves, then click a square (2D) or tap the highlighted ring (3D) to move. White starts. In 3D, drag to rotate and scroll to zoom.</p>
+    <h3>THE THREE BOARDS</h3>
+    <ul>
+      <li><b>Flat board</b> — standard chess. The edges are walls; nothing wraps.</li>
+      <li><b>Cylinder</b> — the h-file and a-file are glued. Slide off the right edge and reappear on the left, on the <i>same</i> rank. Rooks and queens can circle the board horizontally.</li>
+      <li><b>Möbius</b> — the h-file and a-file are glued with a half-twist. Cross the seam and the ranks flip, so <b>h1 is adjacent to a8</b>. From the opening, the back-rank rooks already see each other through the seam.</li>
+    </ul>
+    <h3>READING THE BOARD</h3>
+    <ul>
+      <li>The amber strips (2D) or amber seam line (3D) mark the <b>glued edge</b> where the board wraps.</li>
+      <li><span class="swatch" style="background:#5fd0c0"></span>A <b>teal</b> marker is an ordinary legal move.</li>
+      <li><span class="swatch" style="background:#e0a458"></span>An <b>amber</b> marker is a move that exists <i>only because of the twist</i> — the piece crosses the seam and its rank flips.</li>
+      <li>A red ring/outline marks a king in check.</li>
+    </ul>
+    <h3>PLAYING SIBILA®</h3>
+    <p class="dim">Set <b>Opponent</b> to <b>Sibila®</b> and pick a difficulty. You play White; Sibila® plays Black and replies on its own (the board locks while it thinks). Sibila® searches through the same topology-aware move generator the board uses, so it plays correct chess on every board, seam included.</p>
+    <ul>
+      <li><b>Easy</b> — shallow look-ahead with a lot of randomness. Forgiving.</li>
+      <li><b>Medium</b> — a couple of moves deep, light randomness.</li>
+      <li><b>Hard</b> — deeper search with a capture-aware quiescence pass and no randomness. (It thinks for up to ~1.5s per move, so the board may briefly pause.)</li>
+    </ul>
+    <h3>WHICH VARIANT IS THIS?</h3>
+    <p class="dim">This is our own convention, not a published rule set. We use a single <b>64-square</b> board and identify the a-file with the h-file: <i>Cylinder</i> glues them with no flip (standard cylindrical adjacency); <i>Möbius</i> glues them with a half-twist so ranks flip across the seam. We do <b>not</b> implement Menno Dekker's 128-square "phasing" Möbius Chess, nor any check-by-phasing rule — there is no second board and no phasing move here.</p>
+    <h3>THIS BUILD (v0.9.1)</h3>
+    <ul>
+      <li><b>Castling</b> — not implemented (its behaviour across a seam is ambiguous; left out for now).</li>
+      <li><b>En passant</b> — not implemented, for the same reason.</li>
+      <li><b>Promotion</b> — pawns reaching the last rank auto-promote to a <b>queen</b>; no underpromotion choice yet.</li>
+      <li>Check, checkmate, and stalemate are all detected using the active topology's geometry.</li>
+    </ul>
+    <h3>LICENCE</h3>
+    <p class="dim">Hyper-Chess is a recreational project by Alisios Corporation, released under the <b>Alisios Open Non-Commercial License (AONCL) v1.0</b>: free for non-commercial research, education, and personal play; commercial use requires prior written authorisation. Full terms are in the <code>LICENSE</code> file. © 2026 <a href="https://alisioscorporation.com" target="_blank" rel="noopener">Alisios Corporation</a>. Sibila® is a registered mark of Alisios Corporation.</p>
+  </div>
+</div>
+
+<div class="overlay" id="licenseOverlay" role="dialog" aria-modal="true" aria-labelledby="licTitle">
+  <div class="sheet">
+    <button class="close" id="licClose" aria-label="Close">×</button>
+    <h2 id="licTitle">Licence</h2>
+    <pre class="lic">Alisios Open Non-Commercial License (AONCL) v1.0
+================================================
+Copyright (c) 2026 Alisios Corporation
+https://alisioscorporation.com
+
+Project       : Hyper-Chess - topology-aware chess (flat, cylinder, Moebius)
+Project Lead  : Angel G. Munoz - angel.g.munoz@alisioscorporation.com
+Note          : Includes "Sibila(R)", the computer opponent, named after
+                Alisios Corporation's Sibila(R) Monitoring and Prediction
+                Systems.
+Repository    : https://github.com/alisioscorp/hyperchess
+
+Hyper-Chess is a recreational project developed by Alisios Corporation for
+fun and education. It was not produced under any client engagement. It is
+shared freely with the community in the spirit of curiosity and play.
+
+------------------------------------------------------------------------------
+PREAMBLE
+
+Alisios Corporation releases Hyper-Chess as a small gift to anyone who enjoys
+chess and the geometry of curved boards. We do not seek to profit from this
+work. It is made freely available for non-commercial use; we ask only that
+any commercial use be arranged with us first.
+
+------------------------------------------------------------------------------
+1. GRANT OF RIGHTS - NON-COMMERCIAL USE
+
+Permission is hereby granted, free of charge, to any person or organisation
+obtaining a copy of this software and associated documentation files (the
+"Software"), to use, copy, modify, merge, publish, and distribute the
+Software for NON-COMMERCIAL purposes only, subject to the conditions below.
+
+"Non-commercial" means not primarily intended for or directed toward
+commercial advantage or monetary compensation. This includes, without
+limitation:
+  - Personal use and play
+  - Academic and scientific research
+  - Education and training
+  - Public-sector and non-profit use
+
+------------------------------------------------------------------------------
+2. COMMERCIAL USE - AUTHORISATION REQUIRED
+
+Any commercial use of the Software - including selling it, bundling it with a
+paid product or service, or using it to generate revenue - requires prior
+written authorisation from Alisios Corporation. Contact
+angel.g.munoz@alisioscorporation.com.
+
+------------------------------------------------------------------------------
+3. ATTRIBUTION AND NOTICES
+
+The above copyright notice, this license, and the project attribution must be
+retained in all copies or substantial portions of the Software. If you
+distribute a modified version, state clearly that it has been changed and do
+not imply endorsement by Alisios Corporation.
+
+------------------------------------------------------------------------------
+4. TRADEMARKS
+
+"Alisios", "Alisios Corporation", and "Sibila(R)" are marks of Alisios
+Corporation. This license grants no right to use these marks except for the
+factual, unmodified attribution required by Section 3.
+
+------------------------------------------------------------------------------
+5. THIRD-PARTY COMPONENTS
+
+This Software bundles three.js (https://threejs.org), (c) three.js authors,
+used under the MIT License. That license applies to the three.js component
+and is unaffected by this license.
+
+------------------------------------------------------------------------------
+6. NO WARRANTY
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL
+ALISIOS CORPORATION BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY,
+WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING FROM, OUT OF,
+OR IN CONNECTION WITH THE SOFTWARE OR ITS USE.
+
+------------------------------------------------------------------------------
+7. TERMINATION
+
+Any use of the Software outside the terms of this license terminates the
+rights granted herein automatically.
+
+------------------------------------------------------------------------------
+Contact: Angel G. Munoz - angel.g.munoz@alisioscorporation.com
+Alisios Corporation - https://alisioscorporation.com</pre>
+  </div>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js" } }
+</script>
+<script type="module">
+import * as Game from './js/game.js';
+import * as View3D from './js/view3d.js';
+
+const $ = id => document.getElementById(id);
+const stage2d = $('stage2d'), stage3d = $('stage3d'), err = $('err'), flipBtn = $('flip');
+let view = '3d', threeFailed = false;
+
+// topology + controls
+document.querySelectorAll('.seg [data-topo]').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.seg [data-topo]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  Game.setTopo(b.dataset.topo);
+}));
+$('reset').addEventListener('click',Game.newGame);
+flipBtn.addEventListener('click',Game.flipView);
+
+// opponent + difficulty (computer plays Black; you play White)
+const diffSeg=$('diffSeg');
+document.querySelectorAll('.seg [data-mode]').forEach(b=>b.addEventListener('click',()=>{
+  const m=b.dataset.mode;
+  document.querySelectorAll('.seg [data-mode]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.mode===m)));
+  diffSeg.hidden = (m!=='computer');
+  Game.setMode(m);
+}));
+document.querySelectorAll('.seg [data-level]').forEach(b=>b.addEventListener('click',()=>{
+  const l=b.dataset.level;
+  document.querySelectorAll('.seg [data-level]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.level===l)));
+  Game.setLevel(l);
+}));
+
+// help + licence dialogs
+const overlay=$('overlay'), licOverlay=$('licenseOverlay');
+const openHelp=()=>{overlay.classList.add('open');$('helpClose').focus();};
+const closeHelp=()=>overlay.classList.remove('open');
+const closeLic=()=>licOverlay.classList.remove('open');
+$('help').addEventListener('click',openHelp);
+$('helpClose').addEventListener('click',closeHelp);
+overlay.addEventListener('click',e=>{if(e.target===overlay)closeHelp();});
+$('licenseLink').addEventListener('click',e=>{e.preventDefault();licOverlay.classList.add('open');$('licClose').focus();});
+$('licClose').addEventListener('click',closeLic);
+licOverlay.addEventListener('click',e=>{if(e.target===licOverlay)closeLic();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeHelp();closeLic();}});
+
+// view toggle
+function setView(v){
+  if(v==='3d' && threeFailed){ v='2d'; }
+  view=v;
+  document.querySelectorAll('.seg [data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
+  const is3d = view==='3d';
+  stage3d.classList.toggle('hidden', !is3d);
+  stage2d.classList.toggle('hidden', is3d);
+  flipBtn.disabled = is3d;
+  if(is3d){
+    if(!View3D.isInited()){
+      try{ View3D.init($('gl'), e=>show3DError(e)); }
+      catch(e){ show3DError(e); }
+    } else { View3D.setActive(true); }
+  } else {
+    if(View3D.isInited()) View3D.setActive(false);
+  }
+}
+function show3DError(e){
+  threeFailed=true;
+  err.textContent='3D view unavailable ('+(e&&e.message?e.message:e)+'). Falling back to the 2D board.';
+  err.classList.remove('hidden');
+  setView('2d');
+}
+document.querySelectorAll('.seg [data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+
+// seam pulse on twist-crossing moves (2D edges)
+let prevPly=0;
+Game.subscribe(()=>{
+  const s=Game.snapshot();
+  if(s.ply>prevPly){ if(s.lastSeam) Game.pulseSeam(); prevPly=s.ply; }
+});
+
+// boot: initialise state (renders 2D, sets labels) then show the requested 3D view
+Game.setTopo('mobius');
+setView('3d');
+</script>
+</body>
+</html>
