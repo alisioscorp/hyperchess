@@ -17,17 +17,30 @@ const LEGEND = {
 
 const state = { board: E.startPosition(), turn:'w', topo:'mobius', selected:null,
                 legalCache:[], lastMove:null, flipped:false, ply:0, lastSeam:false,
-                mode:'human', level:'medium', computerColor:'b', thinking:false };
+                mode:'human', level:'medium', computerColor:'b', thinking:false,
+                history:[], captured:{w:[],b:[]} };
 const subs = [];
 export function subscribe(fn){ subs.push(fn); }
 function emit(){ for(const fn of subs) fn(); }
 
 const colorOf = E.colorOf;
+const typeOf = E.typeOf;
+const TYPE_NAME = {K:'King',Q:'Queen',R:'Rook',B:'Bishop',N:'Knight',P:'Pawn'};
+const PIECE_VAL = {P:1,N:3,B:3,R:5,Q:9,K:0};
+function sqName(i){ return 'abcdefgh'[i%8] + (Math.floor(i/8)+1); }
+// Build a human-readable description of a recorded move, e.g. "Pawn e2→e4 ×Knight=Q+".
+function fmtMove(r){
+  const cap = r.captured ? ' ×'+TYPE_NAME[typeOf(r.captured)] : '';
+  const promo = r.promo ? '='+r.promo : '';
+  return { glyph: GLYPH[r.piece], color: r.color, seam: r.seam,
+           body: TYPE_NAME[typeOf(r.piece)]+' '+r.from+'→'+r.to+cap+promo+r.suffix };
+}
 
 export function snapshot(){
   return { board: state.board, turn: state.turn, topo: state.topo, selected: state.selected,
            lastMove: state.lastMove, flipped: state.flipped, ply: state.ply, lastSeam: state.lastSeam,
            mode: state.mode, level: state.level, computerColor: state.computerColor, thinking: state.thinking,
+           history: state.history, captured: state.captured,
            targets: targetsForSelected(), checkSq: checkSquare() };
 }
 export function getTopo(){ return state.topo; }
@@ -64,13 +77,22 @@ export function onCell(i){
   state.selected=null; emit();
 }
 function doMove(mv){
+  const mover = state.turn;
+  const movingPiece = state.board[mv.from];
+  const capturedPiece = state.board[mv.to];               // destination occupant = the captured piece (no en passant here)
   const crossed = state.topo!=='normal' && seamTargetsFor(mv.from).has(mv.to);
   state.board=E.applyMove(state.board,mv);
   state.lastMove={from:mv.from,to:mv.to};
   state.lastSeam=crossed; state.ply++;
   state.selected=null;
+  if(capturedPiece) state.captured[mover].push(capturedPiece);
+  const rec = { color:mover, piece:movingPiece, from:sqName(mv.from), to:sqName(mv.to),
+                captured: capturedPiece||null, promo: mv.promo||null, seam:crossed, suffix:'' };
+  state.history.push(rec);
   state.turn=state.turn==='w'?'b':'w';
   state.legalCache=E.legalMoves(state.board,state.turn,state.topo);
+  const st=E.statusOf(state.board,state.turn,state.topo); // status now faces the side to move
+  rec.suffix = st==='checkmate' ? '#' : st==='check' ? '+' : '';
   emit();
   maybeComputerMove();
 }
@@ -91,7 +113,7 @@ export function setMode(m){ state.mode=m; emit(); maybeComputerMove(); }
 export function setLevel(l){ state.level=l; emit(); }
 export function newGame(){
   state.board=E.startPosition(); state.turn='w'; state.selected=null; state.lastMove=null;
-  state.thinking=false;
+  state.thinking=false; state.history=[]; state.captured={w:[],b:[]};
   state.legalCache=E.legalMoves(state.board,state.turn,state.topo); emit();
   maybeComputerMove();
 }
@@ -154,7 +176,40 @@ function updateStatus(s){
   else if(st==='checkmate'){ msg.textContent='Checkmate — '+(s.turn==='w'?'Black':'White')+' wins'; msg.classList.add('over'); }
   else if(st==='stalemate'){ msg.textContent='Stalemate — draw'; msg.classList.add('over'); }
   else if(st==='check'){ msg.textContent='Check'; msg.classList.add('alert'); }
+  else if(s.history && s.history.length){ const m=fmtMove(s.history[s.history.length-1]); msg.textContent = m.glyph+' '+m.body+(m.seam?' · seam':''); }
   else msg.textContent='—';
 }
 // 2D renderer subscribes to state changes.
 subscribe(render2D);
+
+/* ---------- Move report + captured trays (subscriber) ---------- */
+const logEl = document.getElementById('movelog');
+const capWEl = document.getElementById('capW');
+const capBEl = document.getElementById('capB');
+const capAdvEl = document.getElementById('capAdv');
+function pcSpan(code){ return '<span class="mp mp-'+colorOf(code)+'">'+GLYPH[code]+'</span>'; }
+function matValue(list){ return list.reduce((a,p)=>a+PIECE_VAL[typeOf(p)],0); }
+function renderReport(){
+  const s=snapshot();
+  if(capWEl) capWEl.innerHTML = s.captured.w.length ? s.captured.w.map(pcSpan).join('') : '<span class="cap-none">—</span>';
+  if(capBEl) capBEl.innerHTML = s.captured.b.length ? s.captured.b.map(pcSpan).join('') : '<span class="cap-none">—</span>';
+  if(capAdvEl){ const d=matValue(s.captured.w)-matValue(s.captured.b);
+    capAdvEl.textContent = d>0 ? 'Material: White +'+d : d<0 ? 'Material: Black +'+(-d) : 'Material: even'; }
+  if(logEl){
+    if(!s.history.length){ logEl.innerHTML='<li class="ml-empty">No moves yet.</li>'; }
+    else {
+      logEl.innerHTML = s.history.map((r,idx)=>{
+        const tag = r.color==='w' ? (Math.floor(idx/2)+1)+'.' : (Math.floor(idx/2)+1)+'…';
+        const m=fmtMove(r);
+        return '<li><span class="ml-num">'+tag+'</span>'
+             + '<span class="mp mp-'+m.color+'">'+m.glyph+'</span>'
+             + '<span class="ml-txt">'+m.body+'</span>'
+             + (m.seam?' <span class="ml-seam">⮌ seam</span>':'')
+             + '</li>';
+      }).join('');
+      logEl.scrollTop = logEl.scrollHeight;   // keep newest move in view
+    }
+  }
+}
+subscribe(renderReport);
+renderReport();

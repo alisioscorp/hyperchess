@@ -2,7 +2,7 @@
 
 **Topology-aware chess — play on a flat board, a cylinder, or a Möbius strip — in 2D or interactive 3D, against a friend or Sibila®.**
 
-A recreational project by [Alisios Corporation](https://alisioscorporation.com). Version **0.9.1**.
+A recreational project by [Alisios Corporation](https://alisioscorporation.com). Version **0.9.2**.
 
 The whole game is a single self-contained `index.html`: no build step, no server, no dependencies to install. Double-click it, or serve it anywhere (including GitHub Pages).
 
@@ -15,7 +15,7 @@ The whole game is a single self-contained `index.html`: no build step, no server
 
 Keep `alisios-logo.png` next to `index.html` if you want the brand mark in the header; the game runs fine without it.
 
-The layout adapts automatically: a single centred column on phones and portrait tablets, and a two-column layout (board on the left, controls in a sidebar) on laptops and landscape tablets, so the screen width is actually used. The 3D view re-renders crisply on high-DPI displays.
+The layout adapts automatically: a single centred column on phones and portrait tablets, and a two-column layout (board on the left, controls and the move report in a sidebar) on laptops and landscape tablets, so the screen width is actually used. The 3D view re-renders crisply on high-DPI displays and supports touch (drag to rotate, pinch to zoom, tap a piece to move).
 
 ## The three boards
 
@@ -39,7 +39,14 @@ Set **Opponent → Sibila®** and choose a difficulty. You play White; Sibila® 
 
 Sibila® is named, in fun, after Alisios Corporation's Sibila® prediction engine. Evaluation is material-based plus mate/stalemate detection — deliberately, since positional heuristics assume a fixed orientation the seam invalidates.
 
-## What this build does and doesn't do (v0.9.1)
+## Move report & captured pieces
+
+The sidebar keeps a running record of the game:
+
+- **Captured-pieces trays** show what each side has taken, with a running material balance.
+- **Move report** logs every ply in readable form — piece, from-square, to-square, captures (`×`), promotions (`=Q`), checks (`+`) and checkmate (`#`), and a marker when a move crosses the Möbius/cylinder seam. The status line also shows the most recent move at a glance.
+
+## What this build does and doesn't do (v0.9.2)
 
 - **Castling** — not implemented (ambiguous across a seam; left out for now).
 - **En passant** — not implemented, for the same reason.
@@ -52,7 +59,7 @@ Sibila® is named, in fun, after Alisios Corporation's Sibila® prediction engin
 - **Geometry** (`src/js/geometry.js`) — the 3D surface maths.
 - **Views** — a 2D grid and an interactive 3D surface (`src/js/view3d.js`) on [three.js](https://threejs.org).
 - **AI** (`src/js/ai.js`) — negamax + alpha-beta, MVV-LVA ordering, iterative deepening with a per-move time budget, quiescence at the leaves.
-- **Controller** (`src/js/game.js`) — shared state, the 2D renderer, and the Sibila® move loop.
+- **Controller** (`src/js/game.js`) — shared state, the 2D renderer, the move report, and the Sibila® move loop.
 
 The shipped `index.html` is generated from `src/` by `build_standalone.py`, which inlines every module plus three.js into one file. To rebuild after editing `src/`:
 
@@ -60,12 +67,12 @@ The shipped `index.html` is generated from `src/` by `build_standalone.py`, whic
 python3 build_standalone.py   # writes index.html
 ```
 
-## Roadmap (growing from v0.9.1)
+## Roadmap (growing from v0.9.2)
 
 - Underpromotion (choose knight / rook / bishop).
 - A considered convention for castling and en passant on wrapped boards.
 - Move the AI search to a Web Worker so the board never pauses.
-- Move list / PGN-style export.
+- PGN-style export of the move report.
 
 ## Licence
 

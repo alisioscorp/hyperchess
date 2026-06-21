@@ -87,6 +87,26 @@
   .sheet .swatch{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:middle;margin-right:5px}
   .sheet .close{float:right;background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:8px;width:32px;height:32px;font-size:16px;cursor:pointer;line-height:1}
   .sheet .close:hover{color:var(--ink);border-color:var(--muted)}
+  /* ---- Move report + captured trays ---- */
+  .report{width:100%;box-sizing:border-box;background:var(--panel);border:1px solid var(--line);
+          border-radius:12px;padding:12px 14px;font-family:var(--mono)}
+  .captured{display:flex;flex-direction:column;gap:6px}
+  .cap-row{display:flex;align-items:center;gap:8px;min-height:22px}
+  .cap-label{flex:0 0 auto;width:74px;color:var(--muted);font-size:11px;letter-spacing:.3px}
+  .cap-pcs{display:flex;flex-wrap:wrap;gap:1px;align-items:center;font-size:17px;line-height:1}
+  .cap-none{color:var(--line)}
+  .cap-adv{margin-top:2px;font-size:11px;color:var(--target);min-height:14px}
+  .mp{font-size:1em} .mp-w{color:#f3f1fb} .mp-b{color:#cdc6e3}
+  .log-head{margin:12px 0 6px;font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--seam)}
+  .movelog{list-style:none;margin:0;padding:0;max-height:230px;overflow:auto;
+           display:flex;flex-direction:column;gap:3px}
+  .movelog li{display:flex;align-items:baseline;gap:6px;font-size:12px;color:var(--ink);line-height:1.35}
+  .movelog .ml-num{flex:0 0 auto;width:28px;text-align:right;color:var(--muted)}
+  .movelog .mp{flex:0 0 auto;font-size:14px}
+  .movelog .ml-txt{color:var(--ink)}
+  .movelog .ml-seam{color:var(--seam)}
+  .movelog .ml-empty{color:var(--muted)}
+
   /* ---- Responsive layout ----------------------------------------------------
      Phones & portrait tablets: a single centred column.
      Wide landscape screens (laptops, iPad landscape): board on the left,
@@ -177,12 +197,22 @@
   <button id="help">How to play</button>
 </div>
 
+<div class="report">
+  <div class="captured">
+    <div class="cap-row"><span class="cap-label">White took</span><span class="cap-pcs" id="capW"></span></div>
+    <div class="cap-row"><span class="cap-label">Black took</span><span class="cap-pcs" id="capB"></span></div>
+    <div class="cap-adv" id="capAdv"></div>
+  </div>
+  <div class="log-head">Move report</div>
+  <ol class="movelog" id="movelog"></ol>
+</div>
+
 <p class="legend" id="legend"></p>
 </div>
 </div>
 
 <footer>
-  Hyper-Chess v0.9.1 · © 2026 <a href="https://alisioscorporation.com" target="_blank" rel="noopener">Alisios Corporation</a> · <a href="#" id="licenseLink">Licence (AONCL v1.0)</a>
+  Hyper-Chess v0.9.2 · © 2026 <a href="https://alisioscorporation.com" target="_blank" rel="noopener">Alisios Corporation</a> · <a href="#" id="licenseLink">Licence (AONCL v1.0)</a>
 </footer>
 
 <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
@@ -212,12 +242,13 @@
     </ul>
     <h3>WHICH VARIANT IS THIS?</h3>
     <p class="dim">This is our own convention, not a published rule set. We use a single <b>64-square</b> board and identify the a-file with the h-file: <i>Cylinder</i> glues them with no flip (standard cylindrical adjacency); <i>Möbius</i> glues them with a half-twist so ranks flip across the seam. We do <b>not</b> implement Menno Dekker's 128-square "phasing" Möbius Chess, nor any check-by-phasing rule — there is no second board and no phasing move here.</p>
-    <h3>THIS BUILD (v0.9.1)</h3>
+    <h3>THIS BUILD (v0.9.2)</h3>
     <ul>
       <li><b>Castling</b> — not implemented (its behaviour across a seam is ambiguous; left out for now).</li>
       <li><b>En passant</b> — not implemented, for the same reason.</li>
       <li><b>Promotion</b> — pawns reaching the last rank auto-promote to a <b>queen</b>; no underpromotion choice yet.</li>
       <li>Check, checkmate, and stalemate are all detected using the active topology's geometry.</li>
+      <li>A <b>move report</b> and <b>captured-pieces</b> trays in the sidebar log every move — with captures, checks (+ / #), promotions, and seam crossings.</li>
     </ul>
     <h3>LICENCE</h3>
     <p class="dim">Hyper-Chess is a recreational project by Alisios Corporation, released under the <b>Alisios Open Non-Commercial License (AONCL) v1.0</b>: free for non-commercial research, education, and personal play; commercial use requires prior written authorisation. Full terms are in the <code>LICENSE</code> file. © 2026 <a href="https://alisioscorporation.com" target="_blank" rel="noopener">Alisios Corporation</a>. Sibila® is a registered mark of Alisios Corporation.</p>
