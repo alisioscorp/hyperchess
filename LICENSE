@@ -1,0 +1,90 @@
+Alisios Open Non-Commercial License (AONCL) v1.0
+================================================
+Copyright (c) 2026 Alisios Corporation
+https://alisioscorporation.com
+
+Project       : Hyper-Chess - topology-aware chess (flat, cylinder, Moebius)
+Project Lead  : Angel G. Munoz - angel.g.munoz@alisioscorporation.com
+Note          : Includes "Sibila(R)", the computer opponent,
+                named after Alisios Corporation's Sibila(R) Monitoring and
+                Prediction Systems.
+Repository    : https://github.com/alisioscorp/hyper-chess
+
+Hyper-Chess is a recreational project developed by Alisios Corporation for fun
+and education. It was not produced under any client engagement. It is shared
+freely with the community in the spirit of curiosity and play.
+
+------------------------------------------------------------------------------
+PREAMBLE
+
+Alisios Corporation releases Hyper-Chess as a small gift to anyone who enjoys
+chess and the geometry of curved boards. We do not seek to profit from this
+work. It is made freely available for non-commercial use; we ask only that
+any commercial use be arranged with us first.
+
+------------------------------------------------------------------------------
+1. GRANT OF RIGHTS - NON-COMMERCIAL USE
+
+Permission is hereby granted, free of charge, to any person or organisation
+obtaining a copy of this software and associated documentation files (the
+"Software"), to use, copy, modify, merge, publish, and distribute the
+Software for NON-COMMERCIAL purposes only, subject to the conditions below.
+
+"Non-commercial" means not primarily intended for or directed toward
+commercial advantage or monetary compensation. This includes, without
+limitation:
+  - Personal use and play
+  - Academic and scientific research
+  - Education and training
+  - Public-sector and non-profit use
+
+------------------------------------------------------------------------------
+2. COMMERCIAL USE - AUTHORISATION REQUIRED
+
+Any commercial use of the Software - including selling it, bundling it with a
+paid product or service, or using it to generate revenue - requires prior
+written authorisation from Alisios Corporation. Contact
+angel.g.munoz@alisioscorporation.com.
+
+------------------------------------------------------------------------------
+3. ATTRIBUTION AND NOTICES
+
+The above copyright notice, this license, and the project attribution must be
+retained in all copies or substantial portions of the Software. If you
+distribute a modified version, state clearly that it has been changed and do
+not imply endorsement by Alisios Corporation.
+
+------------------------------------------------------------------------------
+4. TRADEMARKS
+
+"Alisios", "Alisios Corporation", and "Sibila(R)" are marks of Alisios
+Corporation. This license grants no right to use these marks except for the
+factual, unmodified attribution required by Section 3. In particular, the
+"Sibila(R)" name may not be used to label other software or services.
+
+------------------------------------------------------------------------------
+5. THIRD-PARTY COMPONENTS
+
+This Software bundles three.js (https://threejs.org), (c) three.js authors,
+used under the MIT License. That license applies to the three.js component
+and is unaffected by this license.
+
+------------------------------------------------------------------------------
+6. NO WARRANTY
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL
+ALISIOS CORPORATION BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY,
+WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING FROM, OUT OF,
+OR IN CONNECTION WITH THE SOFTWARE OR ITS USE.
+
+------------------------------------------------------------------------------
+7. TERMINATION
+
+Any use of the Software outside the terms of this license terminates the
+rights granted herein automatically.
+
+------------------------------------------------------------------------------
+Contact: Angel G. Munoz - angel.g.munoz@alisioscorporation.com
+Alisios Corporation - https://alisioscorporation.com
