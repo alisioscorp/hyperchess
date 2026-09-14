@@ -4,7 +4,7 @@
 
 A recreational project by [Alisios Corporation](https://alisioscorporation.com). Version **0.9.4**.
 
-The whole game is a single self-contained `index.html`: no build step, no server, no dependencies to install. Double-click it, or serve it anywhere (including GitHub Pages).
+The whole game is a single self-contained `index.html`: no build step, no server, no dependencies to install. Double-click it, or serve it anywhere (including GitHub Pages). Also, play it live [here](https://alisioscorp.github.io/hyperchess/) .
 
 ---
 
