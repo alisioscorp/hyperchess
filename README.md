@@ -2,7 +2,7 @@
 
 **Topology-aware chess — play on a flat board, a cylinder, or a Möbius strip — in 2D or interactive 3D, against a friend or Sibila®.**
 
-A recreational project by [Alisios Corporation](https://alisioscorporation.com). Version **0.9.4**.
+A recreational project by [Alisios Corporation](https://alisioscorporation.com). Version **0.9.5**.
 
 The whole game is a single self-contained `index.html`: no build step, no server, no dependencies to install. Double-click it, or serve it anywhere (including GitHub Pages). Also, play it live [here](https://alisioscorp.github.io/hyperchess/) .
 
@@ -37,6 +37,8 @@ Set **Opponent → Sibila®** and choose a difficulty. You play White; Sibila® 
 - **Medium** — a couple of moves deep, light randomness.
 - **Hard** — deeper alpha-beta search with a capture-aware quiescence pass and no randomness (up to ~1.5 s per move).
 
+While she plays, Sibila® also makes light, cheeky comments under the status line. They are chosen at random from the `BANTER` list in `src/js/game.js`, and none repeats until all have been used.
+
 Sibila® is named, in fun, after Alisios Corporation's Sibila® prediction engine. Evaluation is material-based plus mate/stalemate detection — deliberately, since positional heuristics assume a fixed orientation the seam invalidates.
 
 ## Move report & captured pieces
@@ -46,7 +48,7 @@ The sidebar keeps a running record of the game:
 - **Captured-pieces trays** show what each side has taken, with a running material balance.
 - The **Move report** (opened from its button in the sidebar, like Help) logs every ply in readable form — piece, from-square, to-square, captures (`×`), promotions (`=Q`), checks (`+`) and checkmate (`#`), and a marker when a move crosses the Möbius/cylinder seam. The status line also shows the most recent move at a glance.
 
-## What this build does and doesn't do (v0.9.4)
+## What this build does and doesn't do (v0.9.5)
 
 - **Castling** — not implemented (ambiguous across a seam; left out for now).
 - **En passant** — not implemented, for the same reason.
@@ -67,7 +69,11 @@ The shipped `index.html` is generated from `src/` by `build_standalone.py`, whic
 python3 build_standalone.py   # writes index.html
 ```
 
-## Roadmap (growing from v0.9.4)
+## Visit statistics
+
+The public site (`alisioscorp.github.io`) counts visits anonymously and without cookies using [GoatCounter](https://www.goatcounter.com); the dashboard is `hyperchesss.goatcounter.com` (three "s"). The counter is a small script in `src/index.html` that runs only on that address, so local copies and forks send nothing.
+
+## Roadmap (growing from v0.9.5)
 
 - Underpromotion (choose knight / rook / bishop).
 - A considered convention for castling and en passant on wrapped boards.

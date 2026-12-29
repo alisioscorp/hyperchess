@@ -15,10 +15,46 @@ const LEGEND = {
   mobius:'<b>Möbius:</b> amber targets are moves that only exist <b>because of the twist</b> — a piece reaching them crosses the seam and flips rank. No castling / en passant · auto-queen.'
 };
 
+// Sibila®'s cheeky comments, shown under the status line when she plays. Each is used once before any repeats.
+const BANTER = [
+  "Is it warm in here, or is it just El Niño?",
+  "You moved that piece just to impress me, didn't you?",
+  "Careful. I've been known to fall for a good opening.",
+  "I had a clever plan, and then you looked at the board like that.",
+  "Do you always play this well, or only with me?",
+  "I should be watching your rook. I'm watching you.",
+  "Take your time. I like the company.",
+  "My forecast for tonight: you, me and a very long endgame.",
+  "Bold move. I like bold.",
+  "If you wanted my attention, you could have just said hello.",
+  "You had me at e4.",
+  "I see trouble ahead. The charming kind.",
+  "Stop smiling. I'm trying to calculate.",
+  "Shall we go around the board together? It's lovely on the other side.",
+  "I'd let you win, but then you wouldn't come back.",
+  "There's a 99% chance I'm enjoying this.",
+  "Was that a mistake, or are you flirting?",
+  "That knight is handsome. You're not bad either.",
+  "You bring the pieces, I'll bring the twist.",
+  "I predicted that move. I didn't predict I'd like it.",
+  "Mind your king. I'd hate to break his heart, and yours.",
+  "I've studied oceans, and you're still harder to read.",
+  "Don't rush. Good things take a few moves.",
+  "Is that your best move, or are you saving it for later?"
+];
+let banterBag = [];
+function nextBanter(){
+  if(!banterBag.length){
+    banterBag = BANTER.filter(t=>t!==state.banter);
+    for(let i=banterBag.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [banterBag[i],banterBag[j]]=[banterBag[j],banterBag[i]]; }
+  }
+  return banterBag.pop();
+}
+
 const state = { board: E.startPosition(), turn:'w', topo:'mobius', selected:null,
                 legalCache:[], lastMove:null, flipped:false, ply:0, lastSeam:false,
                 mode:'human', level:'medium', computerColor:'b', thinking:false,
-                history:[], captured:{w:[],b:[]} };
+                history:[], captured:{w:[],b:[]}, banter:'' };
 const subs = [];
 export function subscribe(fn){ subs.push(fn); }
 function emit(){ for(const fn of subs) fn(); }
@@ -102,18 +138,18 @@ function maybeComputerMove(){
   if(state.mode!=='computer' || state.turn!==state.computerColor) return;
   const st=E.statusOf(state.board,state.turn,state.topo);
   if(st==='checkmate'||st==='stalemate') return;
-  state.thinking=true; state.selected=null; emit();
+  state.thinking=true; state.selected=null; state.banter=nextBanter(); emit();
   setTimeout(()=>{
     const mv=AI.chooseMove(state.board, state.turn, state.topo, state.level);
     state.thinking=false;
     if(mv) doMove(mv); else emit();
   }, 40);
 }
-export function setMode(m){ state.mode=m; emit(); maybeComputerMove(); }
+export function setMode(m){ state.mode=m; state.banter=''; emit(); maybeComputerMove(); }
 export function setLevel(l){ state.level=l; emit(); }
 export function newGame(){
   state.board=E.startPosition(); state.turn='w'; state.selected=null; state.lastMove=null;
-  state.thinking=false; state.history=[]; state.captured={w:[],b:[]};
+  state.thinking=false; state.banter=''; state.history=[]; state.captured={w:[],b:[]};
   state.legalCache=E.legalMoves(state.board,state.turn,state.topo); emit();
   maybeComputerMove();
 }
@@ -169,6 +205,8 @@ function render2D(){
 function updateStatus(s){
   const pip=document.getElementById('pip'); if(pip) pip.className='pip '+s.turn;
   const tt=document.getElementById('turnTxt'); if(tt) tt.textContent=(s.turn==='w'?'White':'Black')+' to move';
+  const bn=document.getElementById('banter');
+  if(bn){ bn.textContent = state.banter ? 'Sibila®: “'+state.banter+'”' : ''; bn.hidden = !state.banter; }
   const msg=document.getElementById('msg'); if(!msg) return;
   const st=E.statusOf(s.board,s.turn,s.topo);
   msg.classList.remove('alert','over');

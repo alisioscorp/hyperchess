@@ -70,6 +70,8 @@
         border-radius:10px;padding:11px;font-family:var(--mono);font-size:12px;cursor:pointer}
   .controls button:hover{border-color:var(--muted)} .controls button:disabled{opacity:.4;cursor:not-allowed}
   .controls button:focus-visible{outline:2px solid var(--target);outline-offset:2px}
+  .banter{width:100%;margin:-6px 0 0;padding:0 4px;font-size:14px;line-height:1.45;font-style:italic;color:var(--seam)}
+  .banter[hidden]{display:none}
   .legend{width:100%;max-width:560px;font-family:var(--mono);font-size:11px;color:var(--muted);line-height:1.6}
   .legend b{color:var(--seam);font-weight:600}
   .err{width:100%;max-width:560px;font-family:var(--mono);font-size:12px;color:var(--danger)}
@@ -127,7 +129,7 @@
   .side{ width:var(--col); display:flex; flex-direction:column; gap:14px; }
   #stage2d, #stage3d{ width:100%; max-width:none; }
   .status,.controls,.legend,.err{ width:100%; max-width:none; }
-  footer{ width:min(94vw,760px); max-width:none; margin-inline:auto; }
+  footer{ width:min(94vw,760px); max-width:100%; margin-inline:auto; }
   .board-wrap{ container-type:inline-size; }      /* pieces scale to the board, not the window */
   .sq{ font-size:min(7vw,46px); }                 /* fallback for older engines */
   @supports (font-size:1cqw){ .sq{ font-size:clamp(15px,7cqw,56px); } }
@@ -203,6 +205,7 @@
   <div class="turn"><span class="pip w" id="pip"></span><span id="turnTxt">White to move</span></div>
   <div class="msg" id="msg">—</div>
 </div>
+<p class="banter" id="banter" hidden></p>
 
 <div class="controls">
   <button id="reset">New game</button>
@@ -227,7 +230,8 @@
 </div>
 
 <footer>
-  Hyper-Chess v0.9.4 · © 2026 <a href="https://alisioscorporation.com" target="_blank" rel="noopener">Alisios Corporation</a> · <a href="#" id="licenseLink">Licence (AONCL v1.0)</a>
+  Hyper-Chess v0.9.5 · © 2026 <a href="https://alisioscorporation.com" target="_blank" rel="noopener">Alisios Corporation</a> · <a href="#" id="licenseLink">Licence (AONCL v1.0)</a><br>
+  Online visits are counted anonymously, without cookies, using <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a>.
 </footer>
 </div>
 
@@ -258,7 +262,7 @@
     </ul>
     <h3>WHICH VARIANT IS THIS?</h3>
     <p class="dim">This is our own convention, not a published rule set. We use a single <b>64-square</b> board and identify the a-file with the h-file: <i>Cylinder</i> glues them with no flip (standard cylindrical adjacency); <i>Möbius</i> glues them with a half-twist so ranks flip across the seam. We do <b>not</b> implement Menno Dekker's 128-square "phasing" Möbius Chess, nor any check-by-phasing rule — there is no second board and no phasing move here.</p>
-    <h3>THIS BUILD (v0.9.4)</h3>
+    <h3>THIS BUILD (v0.9.5)</h3>
     <ul>
       <li><b>Castling</b> — not implemented (its behaviour across a seam is ambiguous; left out for now).</li>
       <li><b>En passant</b> — not implemented, for the same reason.</li>
@@ -375,6 +379,15 @@ Alisios Corporation - https://alisioscorporation.com</pre>
   </div>
 </div>
 
+<script>
+/* Anonymous visit counter: only on the public site, never in local copies or forks. */
+if (location.hostname === 'alisioscorp.github.io') {
+  const s = document.createElement('script');
+  s.async = true; s.src = 'https://gc.zgo.at/count.js';
+  s.dataset.goatcounter = 'https://hyperchesss.goatcounter.com/count';
+  document.head.appendChild(s);
+}
+</script>
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.min.js" } }
 </script>
