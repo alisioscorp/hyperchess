@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Möbius Chess</title>
+<title>Hyper-Chess</title>
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAE6ElEQVR4nKWXT6xfVRHHP3Pfey3Y2toGaGihqZAAL1CgWoFaBds0adGFVENcSJQQYUMwgRB31oUrk8oGmrAAY9SArtRFTYxpa42NkYSQQC1IhNhWk7YBWv4IvLa/38fFmfPeebe/99rqJDf3/u5vzpmZ73xnztzgIkXtImKoLgMeBW4DrgbeAv4B7AYORcRrrf7F2hlpWJ3I5w3qy84t/1H3qhtTf+L/NR7N8yXqk2noI/WMerq5Bo0jx9Qbct34RRlUu9a4uk59RH1lnsirnE3nVE+o2+dyIvov2pypY0AHfA14HFifakeAF4FDwDFgAFwH3ArcCFxet8v7ANgSEfvVsYgYzBX5WN6vVNc17+/NaHar96lL5kFvubpdfU6dalB5R72lBnkOAup4RJxV1wLbM/INwGLgUuD7EbG70Z8AhsBa4EvAz4F3IsJGZz3wALAVuAY4CtyRqDmt2+R5Uv1ZkuxUen5SvbYilFfktUA9lHp71fFGZ6xxZJH6y9T7Rot2C/t9CdmrDWz/VK+vCI1I1Z2pV9m/ohdQV9epV6T+t2p61a4yfo2ldqucUT9WN/WNt7/VH6nDNP6yekc/x61D+bxNXVlR7DIP3wM+AZymMPcM8FRE7KvcYLZUFt9F4VEHvAKsVif6nS8iTDQ64ACwoOa/ero8DY/lhgPg2fR81maWMlVdDdycuseBqyglWPkyC4WIGKZjp4FvqqtaB46m4Wrsb8BrZd05fbyuuZtSHVPAjynnwLp0CubuMVPAKuCJiJgmyZ093V0JUdffBBhkdF+goHYYeB7Ylw6sVxfN0Wxqh30P2KIurCVypCHgKXVpejwrCmfa87XqC0m+H+S7qy1t+k8NGcfoSXLhWK69qqO0zWWNzr+BD9Vom0qNIO8bgdWUI/h3+e5fFCJ+Bthc7fWNZ0p3AO8DZztgKXBJozyIiDMjjBMRA3Uh8FlgEfBb4EVLfxf4e77fpK7MuWFUGvcDPwGOd8DJNF6jG9Qa7Xlf4ZykMP0YsDMjqkYOJCq3A1t6qLWIfAC8FRF2EXEE+C6l9gU+DVyWpTZq8VpK2v4cEa9Xp/P+Ul6fBB7M6NsqqvtdlwHQJXxPA8+kwlLgpjQ+PRMknMsp9T4F7M3/6ojWRcTblKqYolTJXRlIn4zLgb9UaDvL4bFCPZiVsCP/qy23OvI59YfJ9DXVuZ7uV7KtD9U97fpR0iW0Q+BtSi0LfDvJNkwDNYorgCWUQeRwb6+ahv3Au4nmZnVjItSejtMcaz1bTDnXpXSq+5Ng48nwxenATcAvKkdqtVSoI+ID4PfNvg/3o44IZ1WZM8frtuZ0e8OZOaDLhvWY+tNEZ1SjGs/ovto0tuPq4lH67cI6YEyoO50ZHv6a7yKd+Lw5H8yxT+XKjc6Wc0ax+RZPJtkezMW/VhecdwOmJ6bqqJa5Yqh+sUW6lZnhsBAlgNcpp9xB4CngHuAP6vXttNwYq+iNAbXV3l99opDxZPN7fmmQ2GqZDWtpvqvuUC8/z/qHkkMf57o31YWO6K7zbVJrO9THe/k8oT6bRJtUP6Uus8x7v+rpHlG/3AZ2wVLhzeevq4c9V86mQ8ebd0P1qPob9co2oP9JGidWqN9pUtJ+A7ZyyuySF2L8gjyz+ZyyDCu7KB8vJyh9/33KPHAQ2BMRf7SQ0vN9mv8XrRN7r/A5StYAAAAASUVORK5CYII=">
 <style>
   :root{
     --bg:#14121f; --panel:#1c1930; --ink:#e8e6ef; --muted:#9b94b4;
@@ -230,7 +231,7 @@
 </div>
 
 <footer>
-  Hyper-Chess v0.9.5 · © 2026 <a href="https://alisioscorporation.com" target="_blank" rel="noopener">Alisios Corporation</a> · <a href="#" id="licenseLink">Licence (AONCL v1.0)</a><br>
+  Hyper-Chess v0.9.6 · © 2026 <a href="https://alisioscorporation.com" target="_blank" rel="noopener">Alisios Corporation</a> · <a href="#" id="licenseLink">Licence (AONCL v1.0)</a><br>
   Online visits are counted anonymously, without cookies, using <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a>.
 </footer>
 </div>
@@ -262,7 +263,7 @@
     </ul>
     <h3>WHICH VARIANT IS THIS?</h3>
     <p class="dim">This is our own convention, not a published rule set. We use a single <b>64-square</b> board and identify the a-file with the h-file: <i>Cylinder</i> glues them with no flip (standard cylindrical adjacency); <i>Möbius</i> glues them with a half-twist so ranks flip across the seam. We do <b>not</b> implement Menno Dekker's 128-square "phasing" Möbius Chess, nor any check-by-phasing rule — there is no second board and no phasing move here.</p>
-    <h3>THIS BUILD (v0.9.5)</h3>
+    <h3>THIS BUILD (v0.9.6)</h3>
     <ul>
       <li><b>Castling</b> — not implemented (its behaviour across a seam is ambiguous; left out for now).</li>
       <li><b>En passant</b> — not implemented, for the same reason.</li>

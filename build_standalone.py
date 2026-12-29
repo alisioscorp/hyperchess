@@ -57,6 +57,11 @@ for logo, mime in [('alisios-logo.png','image/png'), ('alisios-logo.svg','image/
         print("embedded logo:", logo)
         break
 
+if os.path.exists('alisios-favicon.png'):
+    data = base64.b64encode(open('alisios-favicon.png','rb').read()).decode()
+    html = html.replace('href="./alisios-favicon.png"', f'href="data:image/png;base64,{data}"')
+    print("embedded favicon")
+
 open('index.html','w').write(html)
 open('/tmp/app_only.js','w').write(app)
 print("standalone written:", len(html), "bytes")

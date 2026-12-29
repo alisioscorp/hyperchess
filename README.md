@@ -2,7 +2,7 @@
 
 **Topology-aware chess — play on a flat board, a cylinder, or a Möbius strip — in 2D or interactive 3D, against a friend or Sibila®.**
 
-A recreational project by [Alisios Corporation](https://alisioscorporation.com). Version **0.9.5**.
+A recreational project by [Alisios Corporation](https://alisioscorporation.com). Version **0.9.6**.
 
 The whole game is a single self-contained `index.html`: no build step, no server, no dependencies to install. Double-click it, or serve it anywhere (including GitHub Pages). Also, play it live [here](https://alisioscorp.github.io/hyperchess/) .
 
@@ -12,6 +12,8 @@ The whole game is a single self-contained `index.html`: no build step, no server
 
 - **Locally:** open `index.html` in any modern browser (Chrome, Edge, Safari, Firefox). No server needed.
 - **Hosted:** any static host works. With GitHub Pages, enable Pages on this repo and it serves `index.html` directly.
+
+The Alisios favicon (`alisios-favicon.png`, the same as in the Sibila Rooms) is embedded in `index.html` by the build.
 
 Keep `alisios-logo.png` next to `index.html` if you want the brand mark in the header; the game runs fine without it.
 
@@ -48,7 +50,7 @@ The sidebar keeps a running record of the game:
 - **Captured-pieces trays** show what each side has taken, with a running material balance.
 - The **Move report** (opened from its button in the sidebar, like Help) logs every ply in readable form — piece, from-square, to-square, captures (`×`), promotions (`=Q`), checks (`+`) and checkmate (`#`), and a marker when a move crosses the Möbius/cylinder seam. The status line also shows the most recent move at a glance.
 
-## What this build does and doesn't do (v0.9.5)
+## What this build does and doesn't do (v0.9.6)
 
 - **Castling** — not implemented (ambiguous across a seam; left out for now).
 - **En passant** — not implemented, for the same reason.
@@ -73,7 +75,7 @@ python3 build_standalone.py   # writes index.html
 
 The public site (`alisioscorp.github.io`) counts visits anonymously and without cookies using [GoatCounter](https://www.goatcounter.com); the dashboard is `hyperchesss.goatcounter.com` (three "s"). The counter is a small script in `src/index.html` that runs only on that address, so local copies and forks send nothing.
 
-## Roadmap (growing from v0.9.5)
+## Roadmap (growing from v0.9.6)
 
 - Underpromotion (choose knight / rook / bishop).
 - A considered convention for castling and en passant on wrapped boards.
